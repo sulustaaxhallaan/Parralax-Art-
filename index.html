@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111520">
+<meta name="description" content="Протри стекло и открой зимнее окно. Интерактивная новогодняя открытка.">
+<title>Зимнее окно</title>
+<style>
+:root{color-scheme:dark;--paper:#fff0d7;--muted:#c8bdab;--gold:#e4bb81;--night:#141823}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;font-family:system-ui,-apple-system,sans-serif;color:var(--paper);background:radial-gradient(ellipse at 50% 18%,#302a32 0%,#171924 55%,#10121b 100%)}
+main{width:min(100%,690px);margin:auto;padding:clamp(22px,5vh,48px) clamp(16px,5vw,32px) 32px;text-align:center}
+.eyebrow{margin:0 0 9px;color:var(--gold);text-transform:uppercase;letter-spacing:.27em;font-size:.68rem;font-weight:700}
+h1,h2{font-family:Georgia,serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(2.7rem,8.7vw,5.1rem);letter-spacing:-.055em;line-height:.94;margin:0 0 12px}
+.hint{margin:0 0 21px;color:var(--muted);font-size:clamp(.86rem,2.5vw,1rem);min-height:2.6em}
+.window{position:relative;margin:auto;width:min(100%,560px);aspect-ratio:1.18;border:clamp(9px,2vw,16px) solid #674631;border-radius:23% 23% 8px 8px / 17% 17% 8px 8px;background:#222d47;box-shadow:0 0 0 2px #c18757,0 0 0 8px #301f20,0 21px 65px #0009,inset 0 0 0 2px #d09462;perspective:1050px}
+.glass{position:absolute;inset:0;border-radius:inherit;overflow:hidden;isolation:isolate;background:#1a2740}
+.scenery{display:block;width:100%;height:100%;object-fit:cover}
+.pane{position:absolute;inset:0;transform-origin:left center;transition:transform .85s cubic-bezier(.18,.66,.2,1),opacity .55s .1s;isolation:isolate;border-radius:inherit;border:2px solid #513621;box-shadow:inset 0 0 20px #392a21aa;overflow:hidden}
+.frost{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.fallback .pane{background:#c3d4dfbd}
+.fallback .frost{visibility:hidden}
+.is-clear .frost{opacity:0;pointer-events:none;transition:opacity .36s}
+.is-clear .pane{background:transparent}
+.open .pane{transform:rotateY(-77deg);opacity:0;pointer-events:none}
+.cross{pointer-events:none;position:absolute;inset:0}
+.cross::before,.cross::after{content:"";position:absolute;background:linear-gradient(90deg,#51331f,#ae764a 42%,#70472b 69%,#38251e);box-shadow:0 2px 7px #0008;border:1px solid #e3ab6a65}
+.cross::before{height:100%;width:clamp(5px,1.2vw,9px);left:50%;translate:-50% 0}
+.cross::after{width:100%;height:clamp(4px,1vw,7px);top:50%;left:0}
+.handle{position:absolute;right:4px;top:49%;translate:0 -50%;width:46px;height:48px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;border-radius:8px}
+.handle span{display:block;width:26px;height:9px;border-radius:8px;background:linear-gradient(#fff0b7,#a96f33);box-shadow:0 2px 4px #120b07}
+.open .handle{visibility:hidden}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:24px 0 0}
+.control{min-height:44px;border:1px solid #b59a715a;border-radius:999px;background:#25222e;padding:8px 15px;color:var(--paper);font:inherit;font-size:.85rem;cursor:pointer}
+.primary{color:#251b17;background:var(--gold);border-color:var(--gold);font-weight:700}
+button:focus-visible{outline:3px solid #fff5da;outline-offset:3px}
+.control:disabled{cursor:default;opacity:.56}
+.letter{position:absolute;z-index:2;inset:9%;align-content:center;padding:clamp(12px,3.7vw,31px);border:1px solid #fff0d67a;border-radius:15px;background:linear-gradient(155deg,#282035f2,#141c2de8);box-shadow:0 8px 50px #101421a8;color:#fff1d8}
+.letter:not([hidden]){display:grid;animation:appear .44s .29s both}
+.letter h2{font-size:clamp(1.52rem,5.6vw,3rem);line-height:1.05;margin:0 0 10px}
+.letter p{margin:0;font-size:clamp(.85rem,2.85vw,1.1rem);line-height:1.48}
+.letter small{margin-top:12px;color:var(--gold);font-size:.74rem;letter-spacing:.08em}
+@keyframes appear{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Декабрьская открытка</p>
+<h1>Зимнее окно</h1>
+<p id="hint" class="hint" role="status">Проведи пальцем по стеклу. Посмотри, что за окном.</p>
+<div class="window" id="window">
+  <div class="glass">
+    <svg class="scenery" viewBox="0 0 660 530" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15213d"/><stop offset=".63" stop-color="#4c617d"/><stop offset="1" stop-color="#a4b0be"/></linearGradient>
+        <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#aab9ca"/><stop offset="1" stop-color="#526883"/></linearGradient>
+        <radialGradient id="glow"><stop stop-color="#ffe3a0" stop-opacity=".72"/><stop offset="1" stop-color="#f9d893" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path fill="url(#sky)" d="M0 0h660v530H0z"/>
+      <circle cx="507" cy="110" r="84" fill="url(#glow)" opacity=".37"/><circle cx="507" cy="110" r="26" fill="#fff4d9"/>
+      <path fill="#6a7f95" d="M0 271 79 214l62 22 79-67 77 67 39-23 99 57 82-52 143 81v152H0z"/>
+      <path fill="#94a4b8" d="M0 329 87 292l89 22 91-63 90 37 115-15 95 40 93-29v171H0z"/>
+      <g><path fill="#151f32" d="M41 302l51.5 -23 51.5 23z"/><path fill="#d4deed" d="M41 302l51.5 -23 51.5 23 -11 -2 -40.5 -17 -40.5 17z"/><rect x="48" y="301" width="89" height="79" fill="#344357"/><rect x="60" y="318" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="115" y="318" width="11" height="13" rx="1" fill="#64778e"/><rect x="60" y="345" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="115" y="345" width="11" height="13" rx="1" fill="#ffcc83"/></g><g><path fill="#151f32" d="M132 282l62 -27 62 27z"/><path fill="#d4deed" d="M132 282l62 -27 62 27 -11 -2 -51 -21 -51 21z"/><rect x="139" y="281" width="110" height="97" fill="#394454"/><rect x="151" y="298" width="11" height="13" rx="1" fill="#64778e"/><rect x="227" y="298" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="151" y="325" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="227" y="325" width="11" height="13" rx="1" fill="#ffcc83"/></g><g><path fill="#151f32" d="M253 319l45 -31 45 31z"/><path fill="#d4deed" d="M253 319l45 -31 45 31 -11 -2 -34 -25 -34 25z"/><rect x="260" y="318" width="76" height="64" fill="#344455"/><rect x="272" y="335" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="314" y="335" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="272" y="362" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="314" y="362" width="11" height="13" rx="1" fill="#ffcc83"/></g><g><path fill="#151f32" d="M363 269l66.5 -23 66.5 23z"/><path fill="#d4deed" d="M363 269l66.5 -23 66.5 23 -11 -2 -55.5 -17 -55.5 17z"/><rect x="370" y="268" width="119" height="109" fill="#27394b"/><rect x="382" y="285" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="467" y="285" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="382" y="312" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="467" y="312" width="11" height="13" rx="1" fill="#64778e"/></g><g><path fill="#151f32" d="M513 306l59.5 -27 59.5 27z"/><path fill="#d4deed" d="M513 306l59.5 -27 59.5 27 -11 -2 -48.5 -21 -48.5 21z"/><rect x="520" y="305" width="105" height="86" fill="#344352"/><rect x="532" y="322" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="603" y="322" width="11" height="13" rx="1" fill="#ffcc83"/><rect x="532" y="349" width="11" height="13" rx="1" fill="#64778e"/><rect x="603" y="349" width="11" height="13" rx="1" fill="#ffcc83"/></g>
+      <path fill="url(#ground)" d="M0 376q112-19 244 14t245-4q96-18 171 7v137H0z"/>
+      <path fill="#cbd3df" opacity=".58" d="M261 530q-33-39 29-72t89-51q-1 36-56 69t11 54z"/>
+      <path fill="#314b57" d="M15 326l9 24.599999999999998h-3.9000000000000004l7.5 17.4h-3.7199999999999998l8.4 18h-34.559999999999995l8.4 -18h-3.7199999999999998l7.5 -17.4h-3.9000000000000004z"/><path fill="#263d4b" d="M90 318l11.85 32.39h-5.135l9.875 22.91h-4.898l11.06 23.7h-45.504l11.06 -23.7h-4.898l9.875 -22.91h-5.135z"/><path fill="#314b57" d="M235 310l14.7 40.18h-6.37l12.25 28.419999999999998h-6.076l13.72 29.4h-56.44799999999999l13.72 -29.4h-6.076l12.25 -28.419999999999998h-6.37z"/><path fill="#263d4b" d="M323 302l17.55 47.97h-7.605l14.625 33.93h-7.254l16.380000000000003 35.1h-67.392l16.380000000000003 -35.1h-7.254l14.625 -33.93h-7.605z"/><path fill="#314b57" d="M351 319l10.35 28.29h-4.485l8.625 20.009999999999998h-4.278l9.66 20.7h-39.744l9.66 -20.7h-4.278l8.625 -20.009999999999998h-4.485z"/><path fill="#263d4b" d="M485 311l13.2 36.08h-5.720000000000001l11 25.52h-5.4559999999999995l12.32 26.4h-50.687999999999995l12.32 -26.4h-5.4559999999999995l11 -25.52h-5.720000000000001z"/><path fill="#314b57" d="M614 303l16.05 43.87h-6.955l13.375 31.029999999999998h-6.634l14.980000000000002 32.1h-61.632l14.980000000000002 -32.1h-6.634l13.375 -31.029999999999998h-6.955z"/><path fill="#263d4b" d="M655 295l18.9 51.66h-8.19l15.75 36.54h-7.812l17.64 37.8h-72.576l17.64 -37.8h-7.812l15.75 -36.54h-8.19z"/>
+      <ellipse cx="329" cy="393" rx="68" ry="61" fill="url(#glow)" opacity=".72"/>
+      <path d="M330 444v-68m-10 0h20l-5-11h-10z" stroke="#263541" stroke-width="4" fill="#fff1b7"/>
+      <g fill="#fdfaff"><circle cx="23" cy="41" r="0.65" opacity="0.4"/><circle cx="186" cy="137" r="1.05" opacity="0.65"/><circle cx="349" cy="319" r="1.6" opacity="0.8"/><circle cx="512" cy="87" r="2.2" opacity="0.4"/><circle cx="15" cy="441" r="0.65" opacity="0.65"/><circle cx="178" cy="381" r="1.05" opacity="0.8"/><circle cx="341" cy="407" r="1.6" opacity="0.4"/><circle cx="504" cy="19" r="2.2" opacity="0.65"/><circle cx="7" cy="217" r="0.65" opacity="0.8"/><circle cx="170" cy="1" r="1.05" opacity="0.4"/><circle cx="333" cy="371" r="1.6" opacity="0.65"/><circle cx="496" cy="327" r="2.2" opacity="0.8"/><circle cx="659" cy="369" r="0.65" opacity="0.4"/><circle cx="162" cy="497" r="1.05" opacity="0.65"/><circle cx="325" cy="211" r="1.6" opacity="0.8"/><circle cx="488" cy="11" r="2.2" opacity="0.4"/><circle cx="651" cy="397" r="0.65" opacity="0.65"/><circle cx="154" cy="369" r="1.05" opacity="0.8"/><circle cx="317" cy="427" r="1.6" opacity="0.4"/><circle cx="480" cy="71" r="2.2" opacity="0.65"/><circle cx="643" cy="301" r="0.65" opacity="0.8"/><circle cx="146" cy="117" r="1.05" opacity="0.4"/><circle cx="309" cy="19" r="1.6" opacity="0.65"/><circle cx="472" cy="7" r="2.2" opacity="0.8"/><circle cx="635" cy="81" r="0.65" opacity="0.4"/><circle cx="138" cy="241" r="1.05" opacity="0.65"/><circle cx="301" cy="487" r="1.6" opacity="0.8"/><circle cx="464" cy="319" r="2.2" opacity="0.4"/><circle cx="627" cy="237" r="0.65" opacity="0.65"/><circle cx="130" cy="241" r="1.05" opacity="0.8"/><circle cx="293" cy="331" r="1.6" opacity="0.4"/><circle cx="456" cy="7" r="2.2" opacity="0.65"/><circle cx="619" cy="269" r="0.65" opacity="0.8"/><circle cx="122" cy="117" r="1.05" opacity="0.4"/><circle cx="285" cy="51" r="1.6" opacity="0.65"/><circle cx="448" cy="71" r="2.2" opacity="0.8"/><circle cx="611" cy="177" r="0.65" opacity="0.4"/><circle cx="114" cy="369" r="1.05" opacity="0.65"/><circle cx="277" cy="147" r="1.6" opacity="0.8"/><circle cx="440" cy="11" r="2.2" opacity="0.4"/><circle cx="603" cy="461" r="0.65" opacity="0.65"/><circle cx="106" cy="497" r="1.05" opacity="0.8"/><circle cx="269" cy="119" r="1.6" opacity="0.4"/><circle cx="432" cy="327" r="2.2" opacity="0.65"/><circle cx="595" cy="121" r="0.65" opacity="0.8"/><circle cx="98" cy="1" r="1.05" opacity="0.4"/><circle cx="261" cy="467" r="1.6" opacity="0.65"/><circle cx="424" cy="19" r="2.2" opacity="0.8"/><circle cx="587" cy="157" r="0.65" opacity="0.4"/><circle cx="90" cy="381" r="1.05" opacity="0.65"/><circle cx="253" cy="191" r="1.6" opacity="0.8"/><circle cx="416" cy="87" r="2.2" opacity="0.4"/><circle cx="579" cy="69" r="0.65" opacity="0.65"/><circle cx="82" cy="137" r="1.05" opacity="0.8"/><circle cx="245" cy="291" r="1.6" opacity="0.4"/><circle cx="408" cy="31" r="2.2" opacity="0.65"/><circle cx="571" cy="357" r="0.65" opacity="0.8"/><circle cx="74" cy="269" r="1.05" opacity="0.4"/><circle cx="237" cy="267" r="1.6" opacity="0.65"/><circle cx="400" cy="351" r="2.2" opacity="0.8"/><circle cx="563" cy="21" r="0.65" opacity="0.4"/><circle cx="66" cy="277" r="1.05" opacity="0.65"/><circle cx="229" cy="119" r="1.6" opacity="0.8"/><circle cx="392" cy="47" r="2.2" opacity="0.4"/><circle cx="555" cy="61" r="0.65" opacity="0.65"/><circle cx="58" cy="161" r="1.05" opacity="0.8"/><circle cx="221" cy="347" r="1.6" opacity="0.4"/><circle cx="384" cy="119" r="2.2" opacity="0.65"/><circle cx="547" cy="477" r="0.65" opacity="0.8"/><circle cx="50" cy="421" r="1.05" opacity="0.4"/><circle cx="213" cy="451" r="1.6" opacity="0.65"/><circle cx="376" cy="67" r="2.2" opacity="0.8"/><circle cx="539" cy="269" r="0.65" opacity="0.4"/><circle cx="42" cy="57" r="1.05" opacity="0.65"/><circle cx="205" cy="431" r="1.6" opacity="0.8"/><circle cx="368" cy="391" r="2.2" opacity="0.4"/><circle cx="531" cy="437" r="0.65" opacity="0.65"/><circle cx="34" cy="69" r="1.05" opacity="0.8"/><circle cx="197" cy="287" r="1.6" opacity="0.4"/><circle cx="360" cy="91" r="2.2" opacity="0.65"/><circle cx="523" cy="481" r="0.65" opacity="0.8"/><circle cx="26" cy="457" r="1.05" opacity="0.4"/><circle cx="189" cy="19" r="1.6" opacity="0.65"/><circle cx="352" cy="167" r="2.2" opacity="0.8"/><circle cx="515" cy="401" r="0.65" opacity="0.4"/><circle cx="18" cy="221" r="1.05" opacity="0.65"/><circle cx="181" cy="127" r="1.6" opacity="0.8"/><circle cx="344" cy="119" r="2.2" opacity="0.4"/><circle cx="507" cy="197" r="0.65" opacity="0.65"/><circle cx="10" cy="361" r="1.05" opacity="0.8"/><circle cx="173" cy="111" r="1.6" opacity="0.4"/><circle cx="336" cy="447" r="2.2" opacity="0.65"/><circle cx="499" cy="369" r="0.65" opacity="0.8"/><circle cx="2" cy="377" r="1.05" opacity="0.4"/><circle cx="165" cy="471" r="1.6" opacity="0.65"/><circle cx="328" cy="151" r="2.2" opacity="0.8"/><circle cx="491" cy="417" r="0.65" opacity="0.4"/><circle cx="654" cy="269" r="1.05" opacity="0.65"/><circle cx="157" cy="207" r="1.6" opacity="0.8"/><circle cx="320" cy="231" r="2.2" opacity="0.4"/><circle cx="483" cy="341" r="0.65" opacity="0.65"/><circle cx="646" cy="37" r="1.05" opacity="0.8"/><circle cx="149" cy="319" r="1.6" opacity="0.4"/><circle cx="312" cy="187" r="2.2" opacity="0.65"/><circle cx="475" cy="141" r="0.65" opacity="0.8"/></g>
+    </svg>
+    <section class="letter" id="letter" hidden aria-labelledby="title" tabindex="-1">
+      <h2 id="title"></h2><p id="wish"></p><small id="signature"></small>
+    </section>
+  </div>
+  <div class="pane" aria-hidden="true"><canvas class="frost" id="frost"></canvas><div class="cross"></div></div>
+  <button class="handle" id="handle" type="button" aria-label="Открыть окно"><span aria-hidden="true"></span></button>
+</div>
+<div class="controls">
+  <button class="control" type="button" id="wipe">Протереть стекло</button>
+  <button class="control primary" type="button" id="open">Открыть окно</button>
+  <button class="control" type="button" id="reset" hidden>Начать заново</button>
+</div>
+<noscript><p>С Новым годом! Пусть будет больше вечеров, когда никуда не надо спешить.</p></noscript>
+</main>
+<script>
+'use strict';
+// Меняйте поздравление здесь. Подпись можно оставить пустой.
+const greeting = {
+  title: 'С Новым годом!',
+  wish: 'Пусть в новом году будет больше вечеров, когда никуда не надо спешить, а дома горит свет и тебя ждут.',
+  signature: 'С теплом из зимнего окна'
+};
+const find = id => document.getElementById(id);
+const frame=find('window'), canvas=find('frost'), letter=find('letter'), hint=find('hint');
+const wipe=find('wipe'), openButton=find('open'), handle=find('handle'), reset=find('reset');
+find('title').textContent=greeting.title;
+find('wish').textContent=greeting.wish;
+find('signature').textContent=greeting.signature;
+find('signature').hidden=!greeting.signature;
+let ctx=null;
+try { ctx=canvas.getContext('2d'); } catch (_) {}
+let phase='frost', active=null, last=null, width=0, height=0, marks=[];
+if(!ctx) frame.classList.add('fallback');
+function trace(a,b){
+  ctx.globalCompositeOperation='destination-out';
+  const dist=Math.hypot((b.x-a.x)*width,(b.y-a.y)*height);
+  const steps=Math.max(1,Math.ceil(dist/8));
+  const radius=Math.min(53,Math.max(24,width*.09));
+  for(let i=0;i<=steps;i++){
+    const t=i/steps,x=(a.x+(b.x-a.x)*t)*width,y=(a.y+(b.y-a.y)*t)*height;
+    const brush=ctx.createRadialGradient(x,y,radius*.42,x,y,radius);
+    brush.addColorStop(0,'#000');brush.addColorStop(.65,'rgba(0,0,0,.86)');brush.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=brush;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+  }
+  ctx.globalCompositeOperation='source-over';
+}
+function coat(){
+  if(!ctx||phase==='open')return;
+  const rect=canvas.getBoundingClientRect();
+  width=rect.width;height=rect.height;
+  if(!width||!height)return;
+  const ratio=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+  const ice=ctx.createLinearGradient(0,0,width,height);
+  ice.addColorStop(0,'rgba(234,244,251,.92)');ice.addColorStop(.53,'rgba(184,211,226,.73)');ice.addColorStop(1,'rgba(208,227,236,.91)');
+  ctx.fillStyle=ice;ctx.fillRect(0,0,width,height);
+  for(let i=0;i<740;i++){
+    const x=((i*173)%997)/997*width,y=((i*i*29+i*47)%991)/991*height;
+    const length=1+(i%8)*.65;
+    ctx.strokeStyle=i%3?'rgba(255,255,255,.27)':'rgba(87,119,145,.19)';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+length*.63,y+length);ctx.stroke();
+  }
+  marks.forEach(([a,b])=>trace(a,b));
+}
+function point(e){
+  const box=canvas.getBoundingClientRect();
+  return {x:(e.clientX-box.left)/box.width,y:(e.clientY-box.top)/box.height};
+}
+function mark(a,b){marks.push([a,b]);trace(a,b);}
+canvas.addEventListener('pointerdown',e=>{
+  if(!ctx||phase!=='frost'||active!==null||e.button!==0)return;
+  active=e.pointerId;last=point(e);canvas.setPointerCapture(active);mark(last,last);
+  reset.hidden=false;hint.textContent='Можно протереть ещё или открыть окно за ручку.';
+});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===active){const next=point(e);mark(last,next);last=next;}});
+function stop(e){if(e.pointerId===active){active=null;last=null;}}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,stop);
+wipe.addEventListener('click',()=>{
+  if(phase!=='frost')return;
+  phase='clear';active=null;last=null;frame.classList.add('is-clear');wipe.disabled=true;
+  reset.hidden=false;hint.textContent='Стекло чистое. Теперь открой окно.';openButton.focus();
+});
+function reveal(){
+  if(phase==='open')return;
+  phase='open';active=null;last=null;frame.classList.add('open');letter.hidden=false;
+  wipe.disabled=true;openButton.disabled=true;reset.hidden=false;hint.textContent='Окно открыто.';
+  letter.focus({preventScroll:true});
+}
+openButton.addEventListener('click',reveal);handle.addEventListener('click',reveal);
+reset.addEventListener('click',()=>{
+  phase='frost';active=null;last=null;marks=[];frame.classList.remove('open','is-clear');
+  letter.hidden=true;wipe.disabled=false;openButton.disabled=false;reset.hidden=true;
+  hint.textContent='Проведи пальцем по стеклу. Посмотри, что за окном.';coat();wipe.focus();
+});
+if(window.ResizeObserver){const observer=new ResizeObserver(coat);observer.observe(canvas);}
+else window.addEventListener('resize',coat);
+coat();
+</script>
+</body>
+</html>
